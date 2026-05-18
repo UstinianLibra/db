@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>影视作品数据管理系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --surface: #ffffff;
+    --surface2: #f0f0f0;
+    --border: #e0e0e0;
+    --accent: #b8860b;
+    --accent2: #2a7a9b;
+    --danger: #e05c5c;
+    --success: #3a9e5f;
+    --text: #1a1a1a;
+    --muted: #888888;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 64px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  header h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  header span { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  /* ── Nav tabs ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+  }
+  nav button {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    padding: 14px 24px;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Main ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 40px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Section title ── */
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px; font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .section-sub {
+    color: var(--muted); font-size: 13px; margin-bottom: 28px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Cards & Grid ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 15px; font-weight: 500; }
+  .tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 11px; color: var(--muted);
+    padding: 2px 8px;
+  }
+  .tag.type { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 400; padding: 10px 14px; text-align: left; font-size: 12px; letter-spacing: .5px; }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* ── Form ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+  .form-group input,
+  .form-group select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus { border-color: var(--accent); }
+  .form-group select option { background: var(--surface2); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: none; border-radius: var(--radius);
+    cursor: pointer; font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px; padding: 10px 20px;
+    transition: all .2s;
+  }
+  .btn-primary { background: var(--accent); color: #0d0f14; font-weight: 500; }
+  .btn-primary:hover { background: #d4b87a; }
+  .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); font-size: 12px; padding: 5px 12px; }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; bottom: 32px; right: 32px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 20px;
+    font-size: 14px; max-width: 360px;
+    transform: translateY(20px); opacity: 0;
+    transition: all .3s; z-index: 999;
+    pointer-events: none;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { border-color: var(--success); color: var(--success); }
+  #toast.error   { border-color: var(--danger);  color: var(--danger); }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 48px; color: var(--muted); font-size: 14px; }
+
+  /* ── Info rows ── */
+  .info-row { display: flex; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+  .info-item { display: flex; flex-direction: column; gap: 4px; }
+  .info-item .label { font-size: 11px; color: var(--muted); }
+  .info-item .value { font-size: 15px; }
+
+  /* ── Score bar ── */
+  .score-badge {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px; font-weight: 700;
+    padding: 4px 14px; border-radius: 4px;
+  }
+
+  @media (max-width: 700px) {
+    main { padding: 20px; }
+    .form-grid, .form-grid.three { grid-template-columns: 1fr; }
+    nav { padding: 0 16px; overflow-x: auto; }
+    header { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 影视作品数据管理系统</h1>
+  <span>数据库工程作业演示系统</span>
+</header>
+
+<nav>
+  <button class="active" onclick="switchPage('works')">影视作品列表</button>
+  <button onclick="switchPage('cast')">添加参演</button>
+  <button onclick="switchPage('score')">用户评分</button>
+  <button onclick="switchPage('actor')">演员查询</button>
+</nav>
+
+<main>
+
+  <!-- ══ 页面一：影视作品列表 + 事务删除 ══ -->
+  <div id="page-works" class="page active">
+    <div class="section-title">影视作品列表</div>
+    <div class="section-sub">含事务的删除操作 — 删除作品时自动清除所有关联记录，失败则整体回滚</div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>片名</th><th>年份</th><th>类型</th><th>地区</th><th>导演</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="works-tbody">
+            <tr><td colspan="6" class="empty">加载中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 页面二：添加参演（触发器） ══ -->
+  <div id="page-cast" class="page">
+    <div class="section-title">添加参演记录</div>
+    <div class="section-sub">触发器控制下的添加操作 — 插入后触发器自动将演员作品数 +1</div>
+    <div class="card">
+      <div class="form-grid three">
+        <div class="form-group">
+          <label>演员姓名</label>
+          <input id="cast-actor" type="text" placeholder="如：张三">
+        </div>
+        <div class="form-group">
+          <label>影视作品片名</label>
+          <input id="cast-film" type="text" placeholder="如：肖申克的救赎">
+        </div>
+        <div class="form-group">
+          <label>饰演角色</label>
+          <input id="cast-role" type="text" placeholder="如：主角">
+        </div>
+      </div>
+      <div style="margin-top:20px; display:flex; gap:12px; align-items:center;">
+        <button class="btn btn-primary" onclick="addCast()">提交参演记录</button>
+        <span style="font-size:12px;color:var(--muted)">提交后可在演员查询页验证作品数变化</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px;">
+      <div class="card-header"><span class="card-title">演员列表（含作品数）</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>姓名</th><th>性别</th><th>国籍</th><th>作品数</th></tr></thead>
+          <tbody id="actors-tbody"><tr><td colspan="4" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 页面三：用户评分（存储过程） ══ -->
+  <div id="page-score" class="page">
+    <div class="section-title">用户评分</div>
+    <div class="section-sub">存储过程控制下的更新操作 — 存储过程校验分数范围及观看记录后执行评分写入</div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>用户账号</label>
+          <input id="score-user" type="text" placeholder="如：user001">
+        </div>
+        <div class="form-group">
+          <label>影视作品片名</label>
+          <input id="score-film" type="text" placeholder="如：肖申克的救赎">
+        </div>
+        <div class="form-group">
+          <label>评分（0 ~ 10）</label>
+          <input id="score-val" type="number" min="0" max="10" step="0.5" placeholder="如：9.5">
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="submitScore()">提交评分</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px; background: var(--surface2);">
+      <div style="font-size:13px; color:var(--muted); line-height:1.8;">
+        <strong style="color:var(--text)">存储过程校验规则：</strong><br>
+        ① 分数不在 0~10 范围内 → 报错"评分必须在0~10之间"<br>
+        ② 用户未观看该作品 → 报错"用户尚未观看该作品，无法评分"<br>
+        ③ 通过校验 → INSERT … ON DUPLICATE KEY UPDATE 写入评分表
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 页面四：演员作品查询（视图） ══ -->
+  <div id="page-actor" class="page">
+    <div class="section-title">演员作品查询</div>
+    <div class="section-sub">含视图的查询操作 — 通过视图 v_actor_works 聚合演员参演作品信息</div>
+    <div class="card">
+      <div style="display:flex; gap:12px;">
+        <div class="form-group" style="flex:1">
+          <label>演员姓名</label>
+          <input id="actor-search" type="text" placeholder="输入演员姓名，如：刘德华">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-primary" onclick="searchActorWorks()">查询</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="actor-result" style="display:none;">
+      <div class="card">
+        <div id="actor-info" class="info-row"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>作品名称</th><th>饰演角色</th><th>年份</th><th>类型</th><th>地区</th></tr></thead>
+            <tbody id="actor-works-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="actor-empty" class="empty" style="display:none;">未找到该演员的参演记录</div>
+  </div>
+
+</main>
+
+<!-- Toast 提示 -->
+<div id="toast"></div>
+
+<script>
+// ── Toast ────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type === 'success' ? '✓ ' : '✗ ') + msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = ''; }, 3500);
+}
+
+// ── 页面切换 ─────────────────────────────────────────────────
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'works')  loadWorks();
+  if (name === 'cast')   loadActors();
+}
+
+// ══ 一、影视作品列表 ══════════════════════════════════════════
+async function loadWorks() {
+  const res  = await fetch('/api/works');
+  const data = await res.json();
+  const tbody = document.getElementById('works-tbody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无数据</td></tr>'; return; }
+  tbody.innerHTML = data.map(w => `
+    <tr>
+      <td><strong>${w.片名}</strong></td>
+      <td>${w.年份 || '—'}</td>
+      <td><span class="tag type">${w.类型 || '—'}</span></td>
+      <td>${w.地区 || '—'}</td>
+      <td>${w.名字_导演 || '—'}</td>
+      <td><button class="btn btn-danger" onclick="deleteWork('${w.片名}')">删除</button></td>
+    </tr>`).join('');
+}
+
+async function deleteWork(name) {
+  if (!confirm(`确定要删除《${name}》及所有关联记录吗？此操作将使用事务，失败则回滚。`)) return;
+  const res  = await fetch('/api/works/' + encodeURIComponent(name), { method: 'DELETE' });
+  const data = await res.json();
+  if (data.success) { toast(data.message); loadWorks(); }
+  else toast(data.message, 'error');
+}
+
+// ══ 二、添加参演════════════════════════════════════
+async function loadActors() {
+  const res  = await fetch('/api/actors');
+  const data = await res.json();
+  const tbody = document.getElementById('actors-tbody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">暂无演员数据</td></tr>'; return; }
+  tbody.innerHTML = data.map(a => `
+    <tr>
+      <td><strong>${a.名字}</strong></td>
+      <td>${a.性别 || '—'}</td>
+      <td>${a.国籍 || '—'}</td>
+      <td><span class="score-badge" style="font-size:14px">${a.作品数 ?? 0}</span></td>
+    </tr>`).join('');
+}
+
+async function addCast() {
+  const actor = document.getElementById('cast-actor').value.trim();
+  const film  = document.getElementById('cast-film').value.trim();
+  const role  = document.getElementById('cast-role').value.trim();
+  if (!actor || !film || !role) { toast('请填写所有字段', 'error'); return; }
+  const res  = await fetch('/api/cast', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ actor, film, role })
+  });
+  const data = await res.json();
+  if (data.success) {
+    toast(data.message);
+    document.getElementById('cast-actor').value = '';
+    document.getElementById('cast-film').value  = '';
+    document.getElementById('cast-role').value  = '';
+    loadActors();
+  } else toast(data.message, 'error');
+}
+
+// ══ 三、用户评分（存储过程）══════════════════════════════════
+async function submitScore() {
+  const user_id = document.getElementById('score-user').value.trim();
+  const film    = document.getElementById('score-film').value.trim();
+  const score   = parseFloat(document.getElementById('score-val').value);
+  if (!user_id || !film || isNaN(score)) { toast('请填写所有字段', 'error'); return; }
+  const res  = await fetch('/api/score', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id, film, score })
+  });
+  const data = await res.json();
+  if (data.success) toast(data.message);
+  else toast(data.message, 'error');
+}
+
+// ══ 四、演员作品查询（视图）══════════════════════════════════
+async function searchActorWorks() {
+  const name = document.getElementById('actor-search').value.trim();
+  if (!name) { toast('请输入演员姓名', 'error'); return; }
+  const res  = await fetch('/api/actor_works?name=' + encodeURIComponent(name));
+  const data = await res.json();
+  document.getElementById('actor-result').style.display = 'none';
+  document.getElementById('actor-empty').style.display  = 'none';
+  if (!data.length) { document.getElementById('actor-empty').style.display = 'block'; return; }
+  const first = data[0];
+  document.getElementById('actor-info').innerHTML = `
+    <div class="info-item"><span class="label">演员姓名</span><span class="value">${first.演员姓名}</span></div>
+    <div class="info-item"><span class="label">性别</span><span class="value">${first.性别 || '—'}</span></div>
+    <div class="info-item"><span class="label">国籍</span><span class="value">${first.国籍 || '—'}</span></div>
+    <div class="info-item"><span class="label">总作品数</span><span class="value"><span class="score-badge">${first.作品数 ?? data.length}</span></span></div>`;
+  document.getElementById('actor-works-tbody').innerHTML = data.map(w => `
+    <tr>
+      <td><strong>${w.作品名称 || '—'}</strong></td>
+      <td>${w.角色 || '—'}</td>
+      <td>${w.年份 || '—'}</td>
+      <td><span class="tag type">${w.类型 || '—'}</span></td>
+      <td>${w.地区 || '—'}</td>
+    </tr>`).join('');
+  document.getElementById('actor-result').style.display = 'block';
+}
+
+// ── 初始加载 ─────────────────────────────────────────────────
+loadWorks();
+</script>
+</body>
+</html>
